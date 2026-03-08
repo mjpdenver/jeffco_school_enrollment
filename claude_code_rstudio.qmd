@@ -1,0 +1,282 @@
+---
+title: "Using Claude Code in RStudio"
+subtitle: "AI-Assisted Data Science Workflows"
+author: "Matt"
+date: today
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    transition: slide
+    code-block-height: 400px
+    highlight-style: github
+    footer: "Denver R Users Meetup"
+execute:
+  echo: true
+  eval: false
+---
+
+## Agenda
+
+1. What is Claude Code?
+2. Setting Up Claude Code in RStudio
+3. Running Claude Code in the RStudio Terminal
+4. Practical Workflows for Data Scientists
+5. Case Study: Jefferson County School Attendance Data
+6. Archiving Your Claude Code Sessions
+7. Tips, Tricks & Best Practices
+
+---
+
+## What is Claude Code?
+
+:::: {.columns}
+::: {.column width="55%"}
+- **Claude Code** is Anthropic's agentic CLI tool for coding
+- Runs directly in your terminal — no IDE plugin required
+- Reads, writes, and edits files in your project directory
+- Can run shell commands, execute R scripts, and iterate on code
+:::
+::: {.column width="45%"}
+```bash
+# Install Claude Code globally
+npm install -g @anthropic-ai/claude-code
+
+# Launch from any project directory
+claude
+```
+:::
+::::
+
+> Think of it as a senior data scientist pair-programmer living in your terminal.
+
+---
+
+## Why Use Claude Code Inside RStudio?
+
+- Your **R project stays in context** — Claude can see your files
+- Toggle between the **RStudio Editor** and the **Terminal** pane seamlessly
+- Ask Claude to write, refactor, or debug R/Python code — then run it immediately
+- Keeps your entire workflow in one place: data, code, and AI assistance
+
+![RStudio Terminal Pane location: Tools → Terminal → New Terminal](images/rstudio_terminal.png){width=60%}
+
+---
+
+## Setting Up: Prerequisites
+
+```bash
+# 1. Confirm Node.js is installed (v18+ required)
+node --version
+
+# 2. Install Claude Code
+npm install -g @anthropic-ai/claude-code
+
+# 3. Authenticate with your Anthropic API key
+claude  # Will prompt for ANTHROPIC_API_KEY on first run
+```
+
+::: {.callout-tip}
+Set your API key permanently in your `.Renviron` or shell profile:
+
+```bash
+# In ~/.bashrc or ~/.zshrc (or Windows: ~/.Rprofile)
+export ANTHROPIC_API_KEY="sk-ant-..."
+```
+:::
+
+---
+
+## Launching Claude Code in RStudio
+
+**Step-by-step:**
+
+1. Open your R project in RStudio  
+2. Open the Terminal pane: **Tools → Terminal → New Terminal**  
+3. Navigate to your project root (usually already there)  
+4. Type `claude` and press Enter  
+
+```bash
+# You should see the Claude Code prompt:
+# >  How can I help you today?
+```
+
+::: {.callout-note}
+Claude Code automatically reads your working directory — it knows your file structure immediately.
+:::
+
+---
+
+## Outlining What You Want on Each Slide
+
+Claude Code is great for **generating and iterating on Quarto presentations**:
+
+```
+> Create a Quarto RevealJS slide that shows a ggplot2 boxplot 
+  of attendance rates by school type. Use the data in 
+  data/jco_attendance.csv and color by free/reduced lunch status.
+```
+
+**Best practices for prompting slides:**
+- State the **goal** of the slide first
+- Mention the **data source** or object name
+- Specify **plot type**, **grouping**, and **aesthetics**
+- Ask for **speaker notes** if needed: *"add a note explaining the outliers"*
+
+---
+
+## Practical Workflow: Exploratory Analysis
+
+```
+> Read in data/jco_attendance.csv and give me a summary of 
+  missing values, column types, and a quick ggplot of 
+  attendance rate over time by district.
+```
+
+Claude will:
+1. Read the file using R  
+2. Summarize structure & missingness  
+3. Write a `ggplot2` visualization to a new `.R` script  
+4. Suggest next steps  
+
+::: {.callout-tip}
+Say **"write this to a file"** so Claude saves the code — don't rely on copy/paste from the terminal.
+:::
+
+---
+
+## Case Study: Jefferson County Attendance Data
+
+**Goal:** Analyze chronic absenteeism trends across JeffCo schools
+
+**Workflow with Claude Code:**
+
+```
+> I have CDE attendance data for Jefferson County schools 
+  from 2019–2024 in data/jeffco_attendance.csv.
+  
+  1. Clean the data using tidyverse
+  2. Flag schools with chronic absenteeism > 10%
+  3. Create a faceted trend plot by school level
+  4. Save output to outputs/jeffco_analysis.R
+```
+
+This single prompt generates a complete, runnable analysis script.
+
+---
+
+## Archiving Your Claude Code Sessions
+
+Claude Code does **not** save session history by default. Use these strategies:
+
+:::: {.columns}
+::: {.column width="50%"}
+**Option 1: Built-in transcript flag**
+```bash
+claude --output-format stream-json \
+  | tee sessions/session_$(date +%Y%m%d).jsonl
+```
+:::
+::: {.column width="50%"}
+**Option 2: Shell logging**
+```bash
+# Log everything in terminal
+script -a sessions/claude_log_$(date +%Y%m%d).txt
+claude
+# Ctrl+D to stop logging
+```
+:::
+::::
+
+**Option 3: Git-based archiving**
+```bash
+# Commit Claude-generated files after each session
+git add -A && git commit -m "Claude session: $(date)"
+```
+
+---
+
+## Archiving: Reviewing Past Sessions
+
+Once logged, you can search your sessions:
+
+```bash
+# Search for a past topic in JSONL logs
+grep -i "attendance" sessions/*.jsonl | head -20
+
+# Or review a plain-text session log
+cat sessions/claude_log_20250308.txt | less
+```
+
+::: {.callout-tip}
+Consider a simple **naming convention** for session logs:  
+`YYYYMMDD_topic_brief.txt` — e.g., `20250308_jeffco_attendance.txt`
+:::
+
+---
+
+## Tips for Power Users
+
+| Tip | Example Prompt |
+|-----|---------------|
+| Give Claude your full context upfront | *"I'm working in R, using tidyverse. My data is tidy."* |
+| Ask for **commented** code | *"Add inline comments explaining each step"* |
+| Request **iterative refinement** | *"Now adjust the plot theme to match `theme_minimal()`"* |
+| Use `CLAUDE.md` for project rules | Define coding style, variable naming, etc. |
+| Ask Claude to **explain** its code | *"Walk me through what this function does"* |
+
+---
+
+## `CLAUDE.md`: Persisting Your Preferences
+
+Create a `CLAUDE.md` file in your project root to give Claude persistent context:
+
+```markdown
+# Project: Jefferson County Attendance Analysis
+- Language: R (tidyverse, ggplot2, janitor)
+- Data location: data/
+- Output location: outputs/
+- Plot theme: theme_minimal() with Colorado blue (#003DA5) as primary color
+- Always write code to files, never just print to terminal
+- Add roxygen2-style comments to all functions
+```
+
+Claude reads this file automatically at the start of every session.
+
+---
+
+## Resources & Next Steps
+
+- 📖 [Claude Code Docs](https://docs.anthropic.com/en/docs/claude-code)  
+- 🎥 Simon Couch's RStudio + Claude Code walkthrough  
+- 💬 [Denver R Users Meetup](https://www.meetup.com/denver-r-users-group/)  
+- 🔑 [Anthropic Console](https://console.anthropic.com) — manage API keys & usage  
+
+**Get started today:**
+```bash
+npm install -g @anthropic-ai/claude-code
+cd your-r-project
+claude
+```
+
+---
+
+## Questions?
+
+:::: {.columns}
+::: {.column width="60%"}
+**Try it live:**
+```
+> Read the file data/demo.csv and create a 
+  summary table and ggplot visualization. 
+  Save the output to outputs/demo_analysis.R
+```
+:::
+::: {.column width="40%"}
+**Contact / Follow:**  
+Denver R Users Meetup  
+Colorado/Wyoming ASA  
+:::
+::::
+
+> *"The best way to learn Claude Code is to just start a session and ask it something real."*
